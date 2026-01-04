@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI 命運塔羅機｜Week 12</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e9ecff;
+      --muted:#b7bde6;
+      --line:#2a3566;
+      --accent:#7c5cff;
+      --accent2:#41d1ff;
+      --danger:#ff4d6d;
+      --ok:#22c55e;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --r:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(124,92,255,.22), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(65,209,255,.16), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(255,77,109,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+    }
+    @media (max-width: 900px){
+      .wrap{grid-template-columns:1fr}
+    }
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      padding:18px 18px 12px 18px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(124,92,255,.12), rgba(17,26,51,.0));
+    }
+    header h1{
+      font-size:20px;
+      margin:0 0 6px 0;
+      letter-spacing:.5px;
+    }
+    header p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.5;
+      font-size:13px;
+    }
+    .main{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .chips{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .chip{
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease;
+    }
+    .chip:hover{transform: translateY(-1px)}
+    .chip[aria-pressed="true"]{
+      border-color: rgba(124,92,255,.75);
+      background: rgba(124,92,255,.18);
+    }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:700;
+      letter-spacing:.4px;
+      color:var(--text);
+      background:linear-gradient(135deg, rgba(124,92,255,.95), rgba(65,209,255,.65));
+      box-shadow: 0 10px 30px rgba(124,92,255,.18);
+      transition: transform .08s ease, filter .15s ease, opacity .15s ease;
+      min-width:170px;
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .btn:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      filter:saturate(.6);
+    }
+    .btn.secondary{
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+      font-weight:600;
+      min-width:auto;
+    }
+
+    .cardArea{
+      display:grid;
+      grid-template-columns: 220px 1fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    @media (max-width: 600px){
+      .cardArea{grid-template-columns:1fr}
+    }
+    .tarot{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+      min-height:240px;
+    }
+    .tarot .frame{
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius:14px;
+      height:100%;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .tarot .label{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .tarot .name{
+      font-size:18px;
+      font-weight:800;
+      margin:6px 0 2px 0;
+    }
+    .tarot .keywords{
+      font-family:var(--mono);
+      font-size:12px;
+      color:rgba(233,236,255,.86);
+      line-height:1.45;
+    }
+    .tarot .sig{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-size:12px;
+      color:rgba(233,236,255,.78);
+    }
+    .stamp{
+      font-family:var(--mono);
+      color:rgba(233,236,255,.70);
+      letter-spacing:.8px;
+    }
+
+    .result{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:14px;
+      min-height:240px;
+    }
+    .result h2{
+      margin:0 0 8px 0;
+      font-size:15px;
+      letter-spacing:.4px;
+    }
+    .result .meta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:10px;
+    }
+    .pill{
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+    }
+    .blocks{
+      display:grid;
+      gap:10px;
+    }
+    .block{
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(15,23,48,.35);
+    }
+    .block .t{
+      font-weight:800;
+      font-size:13px;
+      margin-bottom:6px;
+      letter-spacing:.3px;
+    }
+    .block .d{
+      color:rgba(233,236,255,.88);
+      line-height:1.6;
+      font-size:13px;
+      white-space:pre-wrap;
+    }
+
+    .progress{
+      height:10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, rgba(124,92,255,.95), rgba(65,209,255,.85));
+      transition: width .18s ease;
+    }
+
+    .aside{
+      padding:16px 16px 18px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .aside h3{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.3px;
+    }
+    .aside p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:13px;
+    }
+    .mini{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:16px;
+      padding:12px;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 120px 1fr;
+      gap:8px;
+      align-items:start;
+      font-size:12px;
+      line-height:1.6;
+      color:rgba(233,236,255,.86);
+    }
+    .k{color:rgba(233,236,255,.70)}
+    .v{color:rgba(233,236,255,.92)}
+    .toggle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .switch{
+      position:relative;
+      width:44px;
+      height:26px;
+      border-radius:999px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      cursor:pointer;
+      flex:0 0 auto;
+    }
+    .knob{
+      position:absolute;
+      top:3px; left:3px;
+      width:20px; height:20px;
+      border-radius:999px;
+      background:rgba(233,236,255,.88);
+      transition:left .15s ease, background .15s ease;
+    }
+    .switch[data-on="true"]{
+      background:rgba(124,92,255,.25);
+      border-color:rgba(124,92,255,.55);
+    }
+    .switch[data-on="true"] .knob{left:21px; background:rgba(233,236,255,.95)}
+
+    .log{
+      font-family:var(--mono);
+      font-size:12px;
+      color:rgba(233,236,255,.80);
+      line-height:1.55;
+      white-space:pre-wrap;
+      min-height:100px;
+    }
+    .foot{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+      padding-top:2px;
+    }
+    .hint{
+      color:rgba(233,236,255,.70);
+      font-size:12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel" aria-label="主互動區">
+      <header>
+        <h1>AI 命運塔羅機</h1>
+        <p>以儀式感的互動流程，體驗 Affordance、Feedback 與 Variable Rewards 如何把注意力留住，並把娛樂引導成自我反思。</p>
+      </header>
+
+      <div class="main">
+        <div class="row">
+          <div class="chips" aria-label="主題選擇">
+            <button class="chip" data-topic="love" aria-pressed="true">感情</button>
+            <button class="chip" data-topic="study" aria-pressed="false">學業</button>
+            <button class="chip" data-topic="work" aria-pressed="false">工作</button>
+            <button class="chip" data-topic="self" aria-pressed="false">自我</button>
+          </div>
+
+          <div class="foot">
+            <span class="hint" id="statusHint">選一個主題，按下抽牌開始。</span>
+            <button class="btn secondary" id="btnFollow" disabled>追問</button>
+            <button class="btn" id="btnDraw">抽一張牌</button>
+          </div>
+        </div>
+
+        <div class="progress" aria-label="處理進度">
+          <div class="bar" id="bar"></div>
+        </div>
+
+        <div class="cardArea">
+          <div class="tarot" aria-label="牌面">
+            <div class="frame">
+              <div>
+                <div class="label" id="cardLabel">尚未抽牌</div>
+                <div class="name" id="cardName">請抽一張牌</div>
+                <div class="keywords" id="cardKeywords">系統將提供關鍵字與解讀結構，讓你體驗可變獎勵帶來的期待。</div>
+              </div>
+              <div class="sig">
+                <span class="stamp" id="stamp">W12-TAROT</span>
+                <span id="cardId">---</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result" aria-label="解讀結果">
+            <h2>解讀結果</h2>
+            <div class="meta">
+              <span class="pill" id="metaTopic">主題：感情</span>
+              <span class="pill" id="metaMode">模式：一般</span>
+              <span class="pill" id="metaDraws">抽牌次數：0</span>
+            </div>
+
+            <div class="blocks">
+              <div class="block">
+                <div class="t">情緒狀態</div>
+                <div class="d" id="outState">尚未開始。請先抽牌。</div>
+              </div>
+              <div class="block">
+                <div class="t">可能原因</div>
+                <div class="d" id="outCause">---</div>
+              </div>
+              <div class="block">
+                <div class="t">行動建議</div>
+                <div class="d" id="outAction">---</div>
+              </div>
+              <div class="block">
+                <div class="t">反思問題</div>
+                <div class="d" id="outReflect">---</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn secondary" id="btnReset">重置</button>
+          <span class="hint">提示：開啟觀察模式後，右側會顯示你正在被哪些設計機制影響。</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="觀察與教學區">
+      <header>
+        <h1>觀察模式</h1>
+        <p>把互動拆成可見的設計語言：Affordance、Feedback、Variable Rewards 與 Reflective Layer。</p>
+      </header>
+
+      <div class="aside">
+        <div class="mini">
+          <div class="toggle">
+            <div>
+              <h3>開啟觀察模式</h3>
+              <p>顯示系統如何用節奏、回饋與可變結果讓你想再按一次。</p>
+            </div>
+            <div class="switch" id="sw" data-on="false" role="switch" aria-checked="false" tabindex="0">
+              <div class="knob"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini">
+          <h3>你正在經歷的循環</h3>
+          <div class="kv" style="margin-top:8px">
+            <div class="k">1 Affordance</div>
+            <div class="v">中心大按鈕與明顯主題選擇，降低思考成本。</div>
+            <div class="k">2 Engagement</div>
+            <div class="v">儀式感流程與等待揭曉，讓注意力進入狀態。</div>
+            <div class="k">3 Variable Rewards</div>
+            <div class="v">同主題也有多種解讀路徑，結果不固定，產生期待。</div>
+            <div class="k">4 Feedback</div>
+            <div class="v">進度條、動畫、結構化解讀與下一步提示，提供確定感。</div>
+          </div>
+        </div>
+
+        <div class="mini" id="observerBox" style="display:none">
+          <h3>觀察紀錄</h3>
+          <p style="margin-top:6px">以下文字會在每次操作後更新，協助你把「感覺」轉成可描述的設計語言。</p>
+          <div class="log" id="log"></div>
+        </div>
+
+        <div class="mini">
+          <h3>課本可用的一句話</h3>
+          <p>當互動能讓人感覺被理解，使用者會把系統當成對話對象；此時設計的影響力不在功能，而在情緒。</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    "use strict";
+
+    // -----------------------------
+    // Data
+    // -----------------------------
+    const TOPICS = {
+      love: { name: "感情", tag: "主題：感情" },
+      study: { name: "學業", tag: "主題：學業" },
+      work: { name: "工作", tag: "主題：工作" },
+      self: { name: "自我", tag: "主題：自我" }
+    };
+
+    const TAROT = [
+      { id: "A01", name: "月光之門", keywords: ["不確定", "直覺", "慢一點"] },
+      { id: "A02", name: "鏡面回聲", keywords: ["對照", "投射", "真實"] },
+      { id: "A03", name: "風的訊號", keywords: ["暗示", "時機", "微調"] },
+      { id: "A04", name: "火種條款", keywords: ["界線", "承諾", "自尊"] },
+      { id: "A05", name: "海平線", keywords: ["耐心", "長期", "穩定"] },
+      { id: "A06", name: "斷線時刻", keywords: ["焦慮", "控制", "放手"] },
+      { id: "A07", name: "金色螺旋", keywords: ["循環", "多巴胺", "停不下來"] },
+      { id: "A08", name: "北極星", keywords: ["方向", "價值", "選擇"] }
+    ];
+
+    // 解讀模板：同一主題也給多條路徑，做出 Variable Rewards
+    const READINGS = {
+      love: [
+        {
+          state: "你其實在期待一個明確訊號，但又怕自己太主動。",
+          cause: "你把關係的安全感綁在對方的反應上，因此每一次沉默都會被放大成不確定。",
+          action: "把下一步縮小到「低風險提案」：分享一件日常小事，再加一句輕量邀請（例如哪天一起去）。",
+          reflect: "你真正想確認的，是對方的心意，還是你自己的價值感？"
+        },
+        {
+          state: "你感覺有連結，但節奏卡在不上不下的位置。",
+          cause: "你在避免造成誤會，因此把很多需求藏起來，結果關係也無法自然往前。",
+          action: "用可撤回的表達方式：說出你的感受，不急著逼答案（例如我跟你相處會很開心）。",
+          reflect: "如果你不再害怕尷尬，你最想說的那句話是什麼？"
+        },
+        {
+          state: "你開始把小細節當成證據，反覆驗證對方是不是在意你。",
+          cause: "當關係沒有明確定義，大腦會用猜測填補空白，越猜越累。",
+          action: "把問題從猜測改成觀察：記錄對方在三個情境下的投入（時間、主動、承諾），再做判斷。",
+          reflect: "你想要的關係，是被追求，還是被理解？"
+        }
+      ],
+      study: [
+        {
+          state: "你不是做不到，你是被壓力拉低了啟動速度。",
+          cause: "你把成果當成自我價值，於是每一次開始都像在接受評分。",
+          action: "先做「最小可行版本」：只完成一題、一段、一頁，讓行動先贏過焦慮。",
+          reflect: "你害怕的是不夠好，還是害怕努力後仍然不理想？"
+        },
+        {
+          state: "你在努力，但你覺得自己一直不夠快。",
+          cause: "你把別人的節奏當成標準，忽略你其實在累積更扎實的理解。",
+          action: "把目標改成可驗證：今天能講清楚一個概念給別人聽，就算進步。",
+          reflect: "你想追上的，是進度，還是安心感？"
+        },
+        {
+          state: "你最近容易分心，注意力像被切成很多碎片。",
+          cause: "你同時背著多個未完成的任務，大腦一直在背景運算。",
+          action: "做一個 25 分鐘的單點衝刺：只處理一件事，結束後再決定下一件。",
+          reflect: "你最需要被解決的，其實是哪一個不確定？"
+        }
+      ],
+      work: [
+        {
+          state: "你想被看見，但你也擔心自己被比較。",
+          cause: "當角色不清楚，你會用加倍努力來換安全感，結果更疲憊。",
+          action: "先把期待談清楚：你目前的責任範圍、成功標準、以及你能提供的強項。",
+          reflect: "你想證明的，是能力，還是存在價值？"
+        },
+        {
+          state: "你正在過度用力，卻覺得回饋不成比例。",
+          cause: "你把努力放在別人看不到的地方，導致價值呈現斷裂。",
+          action: "每週一次「可視化輸出」：用三點寫出成果、影響、下一步，讓人看到你的貢獻。",
+          reflect: "你希望別人記住你什麼？可靠、創新，還是能解決問題？"
+        },
+        {
+          state: "你對未來方向有點迷惘，像站在岔路口。",
+          cause: "你在等待更好的選項出現，但同時又怕選錯。",
+          action: "用小實驗做決策：兩週內做一次低成本嘗試（提案、作品、學習），再用結果選路。",
+          reflect: "如果沒有外界眼光，你會選哪條路？"
+        }
+      ],
+      self: [
+        {
+          state: "你需要的不是改變，而是允許自己先停一下。",
+          cause: "你把休息當成浪費，於是連充電都帶著罪惡感。",
+          action: "安排一段「沒有目的」的時間，然後只做一件讓你舒服的小事。",
+          reflect: "你對自己的要求，有沒有比你對別人更嚴苛？"
+        },
+        {
+          state: "你其實很清楚自己想要什麼，只是你不敢承認。",
+          cause: "你害怕承認後就必須行動，於是用拖延維持安全區。",
+          action: "把想要的東西寫成一句話，再寫出一個你今天就能做的最小步驟。",
+          reflect: "你在保護自己，還是在困住自己？"
+        },
+        {
+          state: "你最近容易否定自己，像是在跟自己拔河。",
+          cause: "你只放大不足，卻把已經完成的事視為理所當然。",
+          action: "做一份「證據清單」：列出你做過的三件難事，提醒自己你其實有能力。",
+          reflect: "如果你是你的朋友，你會怎麼安慰你？"
+        }
+      ]
+    };
+
+    // -----------------------------
+    // State
+    // -----------------------------
+    let state = {
+      topic: "love",
+      draws: 0,
+      observerOn: false,
+      lastCard: null,
+      lastReadingIdx: null
+    };
+
+    // -----------------------------
+    // DOM
+    // -----------------------------
+    const chips = Array.from(document.querySelectorAll(".chip"));
+    const btnDraw = document.getElementById("btnDraw");
+    const btnFollow = document.getElementById("btnFollow");
+    const btnReset = document.getElementById("btnReset");
+
+    const bar = document.getElementById("bar");
+    const statusHint = document.getElementById("statusHint");
+
+    const cardLabel = document.getElementById("cardLabel");
+    const cardName = document.getElementById("cardName");
+    const cardKeywords = document.getElementById("cardKeywords");
+    const cardId = document.getElementById("cardId");
+
+    const metaTopic = document.getElementById("metaTopic");
+    const metaMode = document.getElementById("metaMode");
+    const metaDraws = document.getElementById("metaDraws");
+
+    const outState = document.getElementById("outState");
+    const outCause = document.getElementById("outCause");
+    const outAction = document.getElementById("outAction");
+    const outReflect = document.getElementById("outReflect");
+
+    const sw = document.getElementById("sw");
+    const observerBox = document.getElementById("observerBox");
+    const log = document.getElementById("log");
+
+    // -----------------------------
+    // Helpers
+    // -----------------------------
+    function setProgress(pct){
+      bar.style.width = `${pct}%`;
+    }
+
+    function setStatus(text){
+      statusHint.textContent = text;
+    }
+
+    function pickRandom(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function pickReading(topic){
+      // Variable Rewards：避免連續抽到同一段解讀
+      const list = READINGS[topic];
+      let idx = Math.floor(Math.random() * list.length);
+      if (state.lastReadingIdx !== null && list.length > 1){
+        let guard = 0;
+        while (idx === state.lastReadingIdx && guard < 10){
+          idx = Math.floor(Math.random() * list.length);
+          guard++;
+        }
+      }
+      state.lastReadingIdx = idx;
+      return list[idx];
+    }
+
+    function pickCard(){
+      // 讓牌也有可變性，但避免連續同張
+      let card = pickRandom(TAROT);
+      if (state.lastCard && TAROT.length > 1){
+        let guard = 0;
+        while (card.id === state.lastCard.id && guard < 10){
+          card = pickRandom(TAROT);
+          guard++;
+        }
+      }
+      state.lastCard = card;
+      return card;
+    }
+
+    function updateMeta(modeLabel){
+      metaTopic.textContent = TOPICS[state.topic].tag;
+      metaMode.textContent = `模式：${modeLabel}`;
+      metaDraws.textContent = `抽牌次數：${state.draws}`;
+    }
+
+    function updateObserver(modeLabel, card, reading){
+      if (!state.observerOn) return;
+
+      const lines = [];
+      lines.push(`[Mode] ${modeLabel}`);
+      lines.push(`[Affordance] 你看見中心大按鈕 + 明確主題切換，操作路徑被縮短。`);
+      lines.push(`[Feedback] 進度條與等待揭曉，讓系統狀態可見，降低不確定感。`);
+      lines.push(`[Variable Rewards] 你抽到牌 ${card.id}「${card.name}」，同主題解讀路徑不固定。`);
+      lines.push(`[Reflective Layer] 最後丟出一個反思問題，讓你把注意力拉回自己。`);
+      lines.push("");
+      lines.push(`[Card] ${card.id} / ${card.name}`);
+      lines.push(`[Keywords] ${card.keywords.join("、")}`);
+      lines.push("");
+      lines.push(`[State] ${reading.state}`);
+      lines.push(`[Cause] ${reading.cause}`);
+      lines.push(`[Action] ${reading.action}`);
+      lines.push(`[Reflect] ${reading.reflect}`);
+
+      log.textContent = lines.join("\n");
+    }
+
+    async function animateDraw(modeLabel){
+      btnDraw.disabled = true;
+      btnFollow.disabled = true;
+      setStatus("儀式開始：系統正在準備揭曉。");
+
+      setProgress(0);
+      await wait(180);
+      setProgress(20);
+      cardLabel.textContent = "正在洗牌";
+      cardName.textContent = "請稍等";
+      cardKeywords.textContent = "等待本身會放大期待感，這是互動節奏的一部分。";
+      cardId.textContent = "---";
+
+      await wait(220);
+      setProgress(45);
+      cardLabel.textContent = "正在抽牌";
+      cardName.textContent = "即將揭曉";
+      cardKeywords.textContent = "你無法預測下一步會出現什麼，這會驅動你繼續投入。";
+
+      await wait(260);
+      setProgress(70);
+      cardLabel.textContent = "正在解讀";
+      cardName.textContent = "AI 正在組織語句";
+      cardKeywords.textContent = "結構化結果（情緒狀態/原因/建議）會讓內容更像對話。";
+
+      await wait(240);
+      setProgress(100);
+      await wait(80);
+
+      btnDraw.disabled = false;
+      btnFollow.disabled = false;
+      setStatus("揭曉完成。你可以追問或換主題再抽。");
+      updateMeta(modeLabel);
+    }
+
+    function wait(ms){
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function renderResult(card, reading){
+      cardLabel.textContent = "已抽到";
+      cardName.textContent = card.name;
+      cardKeywords.textContent = `關鍵字：${card.keywords.join(" / ")}`;
+      cardId.textContent = card.id;
+
+      outState.textContent = reading.state;
+      outCause.textContent = reading.cause;
+      outAction.textContent = reading.action;
+      outReflect.textContent = reading.reflect;
+    }
+
+    function setTopic(topicKey){
+      state.topic = topicKey;
+      chips.forEach(c => {
+        const on = c.dataset.topic === topicKey;
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      metaTopic.textContent = TOPICS[topicKey].tag;
+      setStatus("主題已切換。按下抽牌開始。");
+    }
+
+    function toggleObserver(on){
+      state.observerOn = on;
+      sw.dataset.on = on ? "true" : "false";
+      sw.setAttribute("aria-checked", on ? "true" : "false");
+      observerBox.style.display = on ? "block" : "none";
+      if (!on) log.textContent = "";
+    }
+
+    function resetAll(){
+      state.draws = 0;
+      state.lastCard = null;
+      state.lastReadingIdx = null;
+
+      setProgress(0);
+      cardLabel.textContent = "尚未抽牌";
+      cardName.textContent = "請抽一張牌";
+      cardKeywords.textContent = "系統將提供關鍵字與解讀結構，讓你體驗可變獎勵帶來的期待。";
+      cardId.textContent = "---";
+
+      outState.textContent = "尚未開始。請先抽牌。";
+      outCause.textContent = "---";
+      outAction.textContent = "---";
+      outReflect.textContent = "---";
+
+      updateMeta("一般");
+      btnFollow.disabled = true;
+      setStatus("已重置。選一個主題，按下抽牌開始。");
+      if (state.observerOn) log.textContent = "";
+    }
+
+    // -----------------------------
+    // Events
+    // -----------------------------
+    chips.forEach(c => {
+      c.addEventListener("click", () => {
+        setTopic(c.dataset.topic);
+      });
+    });
+
+    btnDraw.addEventListener("click", async () => {
+      const modeLabel = state.observerOn ? "觀察模式" : "一般";
+      const card = pickCard();
+      const reading = pickReading(state.topic);
+
+      state.draws += 1;
+      btnFollow.disabled = false;
+
+      await animateDraw(modeLabel);
+      renderResult(card, reading);
+      updateObserver(modeLabel, card, reading);
+      updateMeta(modeLabel);
+    });
+
+    btnFollow.addEventListener("click", async () => {
+      if (state.draws <= 0) return;
+
+      // 追問：同主題，但更像深入一層
+      const modeLabel = state.observerOn ? "觀察模式（追問）" : "追問";
+      const card = pickCard();
+      const base = pickReading(state.topic);
+
+      // 追問時把語氣調成「更具體、更可行動」
+      const reading = {
+        state: base.state,
+        cause: base.cause,
+        action: `${base.action}\n\n追問補強：把建議拆成 10 分鐘內可完成的一步，今天就做一次測試，觀察你的感受與對方反應。`,
+        reflect: `${base.reflect}\n\n加問：如果結果不如預期，你要如何保護自己？`
+      };
+
+      state.draws += 1;
+
+      await animateDraw(modeLabel);
+      renderResult(card, reading);
+      updateObserver(modeLabel, card, reading);
+      updateMeta(modeLabel);
+    });
+
+    btnReset.addEventListener("click", () => resetAll());
+
+    sw.addEventListener("click", () => toggleObserver(!state.observerOn));
+    sw.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        toggleObserver(!state.observerOn);
+      }
+    });
+
+    // init
+    updateMeta("一般");
+    btnFollow.disabled = true;
+  </script>
+</body>
+</html>
